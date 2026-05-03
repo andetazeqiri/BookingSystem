@@ -1,0 +1,4 @@
+.env
+HotelBookingSystem/bin/
+HotelBookingSystem/obj/
+.DS_Store

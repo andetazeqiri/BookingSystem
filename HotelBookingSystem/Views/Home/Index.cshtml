@@ -1,0 +1,272 @@
+﻿@model SearchHotelsViewModel
+@using HotelBookingSystem.Models
+@{
+    ViewData["Title"] = "Hotel Booking System";
+}
+
+<div class="hero-section py-5 mb-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="display-4 fw-bold mb-3">Find Your Perfect Stay</h1>
+                <p class="lead mb-4">Discover amazing hotels and book your ideal room with ease</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-white py-4">
+                    <h3 class="card-title text-center mb-0">
+                        <i class="fas fa-search me-2"></i>Search Hotels
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Search", "Home", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        
+                        <div class="row g-3">
+                            <!-- City -->
+                            <div class="col-md-6">
+                                <label asp-for="City" class="form-label fw-semibold">
+                                    <i class="fas fa-map-marker-alt me-1"></i>City
+                                </label>
+                                <div class="position-relative">
+                                    @Html.TextBoxFor(m => m.City, new { @class = "form-control", placeholder = "Enter city name...", id = "cityInput", autocomplete = "off" })
+                                    <div id="cityDropdown" class="dropdown-menu w-100 position-absolute" style="display: none; max-height: 200px; overflow-y: auto; z-index: 1050;"></div>
+                                </div>
+                                @Html.ValidationMessageFor(m => m.City, "", new { @class = "invalid-feedback" })
+                            </div>
+
+                            <!-- Star Rating -->
+                            <div class="col-md-6">
+                                <label asp-for="MinStarRating" class="form-label fw-semibold">
+                                    <i class="fas fa-star me-1"></i>Minimum Rating
+                                </label>
+                                @Html.DropDownListFor(m => m.MinStarRating, Model.StarRatings, new { @class = "form-select" })
+                                @Html.ValidationMessageFor(m => m.MinStarRating, "", new { @class = "invalid-feedback" })
+                            </div>
+
+                            <!-- Check-in Date -->
+                            <div class="col-md-6">
+                                <label asp-for="CheckInDate" class="form-label fw-semibold">
+                                    <i class="fas fa-calendar-alt me-1"></i>Check-in Date *
+                                </label>
+                                @Html.TextBoxFor(m => m.CheckInDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+                                @Html.ValidationMessageFor(m => m.CheckInDate, "", new { @class = "invalid-feedback" })
+                            </div>
+
+                            <!-- Check-out Date -->
+                            <div class="col-md-6">
+                                <label asp-for="CheckOutDate" class="form-label fw-semibold">
+                                    <i class="fas fa-calendar-alt me-1"></i>Check-out Date *
+                                </label>
+                                @Html.TextBoxFor(m => m.CheckOutDate, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date", required = "required" })
+                                @Html.ValidationMessageFor(m => m.CheckOutDate, "", new { @class = "invalid-feedback" })
+                            </div>
+
+                            <!-- Number of Guests -->
+                            <div class="col-md-6">
+                                <label asp-for="NumberOfGuests" class="form-label fw-semibold">
+                                    <i class="fas fa-users me-1"></i>Number of Guests *
+                                </label>
+                                @Html.DropDownListFor(m => m.NumberOfGuests, 
+                                    Enumerable.Range(1, 10).Select(i => new SelectListItem { Value = i.ToString(), Text = i + (i == 1 ? " Guest" : " Guests") }), 
+                                    new { @class = "form-select", required = "required" })
+                                @Html.ValidationMessageFor(m => m.NumberOfGuests, "", new { @class = "invalid-feedback" })
+                            </div>
+
+                            <!-- Room Type -->
+                            <div class="col-md-6">
+                                <label asp-for="RoomTypeId" class="form-label fw-semibold">
+                                    <i class="fas fa-bed me-1"></i>Room Type
+                                </label>
+                                @Html.DropDownListFor(m => m.RoomTypeId, Model.RoomTypes, new { @class = "form-select" })
+                                @Html.ValidationMessageFor(m => m.RoomTypeId, "", new { @class = "invalid-feedback" })
+                            </div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-12 text-center">
+                                <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                                    <i class="fas fa-search me-2"></i>Search Hotels
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Hotels Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Featured Hotels</h2>
+            <div class="row">
+                @if (ViewBag.FeaturedHotels != null)
+                {
+                    @foreach (var hotel in (List<Hotel>)ViewBag.FeaturedHotels)
+                    {
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="card h-100 shadow">
+                                @if (!string.IsNullOrEmpty(hotel.ImageUrl))
+                                {
+                                    <img src="@hotel.ImageUrl" class="card-img-top" alt="@hotel.Name" style="height: 200px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <img src="https://via.placeholder.com/300x200?text=@Uri.EscapeDataString(hotel.Name)" class="card-img-top" alt="@hotel.Name" style="height: 200px; object-fit: cover;">
+                                }
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title">@hotel.Name</h5>
+                                    <p class="card-text">
+                                        <small class="text-muted">
+                                            <i class="fas fa-map-marker-alt"></i> @hotel.City, @hotel.Country
+                                        </small><br>
+                                        <span class="text-warning">
+                                            @for (int i = 0; i < hotel.StarRating; i++)
+                                            {
+                                                <i class="fas fa-star"></i>
+                                            }
+                                            @for (int i = hotel.StarRating; i < 5; i++)
+                                            {
+                                                <i class="far fa-star"></i>
+                                            }
+                                        </span>
+                                    </p>
+                                    @if (!string.IsNullOrEmpty(hotel.Description))
+                                    {
+                                        <p class="card-text flex-grow-1">@hotel.Description</p>
+                                    }
+                                    <div class="mt-auto">
+                                        <a href="@Url.Action("Details", "Hotels", new { id = hotel.Id })" class="btn btn-primary btn-sm w-100">
+                                            <i class="fas fa-eye me-1"></i>View Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Set minimum dates
+        const today = new Date().toISOString().split('T')[0];
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        
+        document.querySelector('input[name="CheckInDate"]').min = today;
+        document.querySelector('input[name="CheckOutDate"]').min = tomorrowStr;
+        
+        // Update check-out min date when check-in changes
+        document.querySelector('input[name="CheckInDate"]').addEventListener('change', function() {
+            const checkIn = new Date(this.value);
+            checkIn.setDate(checkIn.getDate() + 1);
+            document.querySelector('input[name="CheckOutDate"]').min = checkIn.toISOString().split('T')[0];
+        });
+        
+        // Form validation
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+        
+        // City autocomplete
+        const cityInput = document.getElementById('cityInput');
+        const cityDropdown = document.getElementById('cityDropdown');
+        let debounceTimer;
+
+        cityInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            const searchTerm = this.value.trim();
+            
+            if (searchTerm.length < 2) {
+                cityDropdown.style.display = 'none';
+                return;
+            }
+            
+            debounceTimer = setTimeout(() => {
+                fetch(`@Url.Action("GetCitySuggestions", "Home")?term=${encodeURIComponent(searchTerm)}`)
+                    .then(response => response.json())
+                    .then(cities => {
+                        cityDropdown.innerHTML = '';
+                        
+                        if (cities.length > 0) {
+                            cities.forEach(city => {
+                                const item = document.createElement('button');
+                                item.className = 'dropdown-item';
+                                item.type = 'button';
+                                item.textContent = city;
+                                item.addEventListener('click', function() {
+                                    cityInput.value = city;
+                                    cityDropdown.style.display = 'none';
+                                });
+                                cityDropdown.appendChild(item);
+                            });
+                            
+                            cityDropdown.style.display = 'block';
+                        } else {
+                            cityDropdown.style.display = 'none';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching city suggestions:', error);
+                        cityDropdown.style.display = 'none';
+                    });
+            }, 300);
+        });
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!cityInput.contains(event.target) && !cityDropdown.contains(event.target)) {
+                cityDropdown.style.display = 'none';
+            }
+        });
+
+        // Handle keyboard navigation
+        cityInput.addEventListener('keydown', function(event) {
+            const items = cityDropdown.querySelectorAll('.dropdown-item');
+            if (items.length === 0) return;
+            
+            let focusedIndex = Array.from(items).findIndex(item => item === document.activeElement);
+            
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                focusedIndex = focusedIndex < items.length - 1 ? focusedIndex + 1 : 0;
+                items[focusedIndex].focus();
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                focusedIndex = focusedIndex > 0 ? focusedIndex - 1 : items.length - 1;
+                items[focusedIndex].focus();
+            } else if (event.key === 'Enter' && document.activeElement.classList.contains('dropdown-item')) {
+                event.preventDefault();
+                document.activeElement.click();
+            } else if (event.key === 'Escape') {
+                cityDropdown.style.display = 'none';
+                cityInput.focus();
+            }
+        });
+    </script>
+}

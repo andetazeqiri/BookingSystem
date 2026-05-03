@@ -1,0 +1,181 @@
+@model List<Hotel>
+@{
+    ViewData["Title"] = "All Hotels";
+}
+
+<div class="container my-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-3">
+                <i class="fas fa-building me-2"></i>Our Hotels
+            </h2>
+            <p class="text-muted">Discover our collection of premium hotels around the world.</p>
+        </div>
+    </div>
+
+    <!-- Quick Search -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-search me-2"></i>Quick Search
+                    </h5>
+                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                        <i class="fas fa-calendar-alt me-2"></i>Search Available Rooms
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <!-- Hotels Grid -->
+        <div class="row">
+            @foreach (var hotel in Model)
+            {
+                <div class="col-lg-6 col-xl-4 mb-4">
+                    <div class="card h-100 shadow">
+                        <!-- Hotel Image -->
+                        @if (!string.IsNullOrEmpty(hotel.ImageUrl))
+                        {
+                            <img src="@hotel.ImageUrl" 
+                                 class="card-img-top" alt="@hotel.Name" style="height: 250px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/400x250?text=@Uri.EscapeDataString(hotel.Name)" 
+                                 class="card-img-top" alt="@hotel.Name" style="height: 250px; object-fit: cover;">
+                        }
+
+                        <div class="card-body d-flex flex-column">
+                            <!-- Hotel Header -->
+                            <div class="mb-3">
+                                <h5 class="card-title mb-2">@hotel.Name</h5>
+                                <div class="mb-2">
+                                    <span class="text-warning">
+                                        @for (int i = 0; i < hotel.StarRating; i++)
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        @for (int i = hotel.StarRating; i < 5; i++)
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                    </span>
+                                    <span class="ms-2 text-muted small">@hotel.StarRating Star Hotel</span>
+                                </div>
+                            </div>
+
+                            <!-- Location -->
+                            <p class="text-muted mb-3">
+                                <i class="fas fa-map-marker-alt me-2"></i>
+                                @hotel.City, @hotel.Country
+                            </p>
+
+                            <!-- Address -->
+                            <p class="text-muted small mb-3">@hotel.Address</p>
+
+                            <!-- Description -->
+                            @if (!string.IsNullOrEmpty(hotel.Description))
+                            {
+                                <p class="card-text flex-grow-1">
+                                    @if (hotel.Description.Length > 120)
+                                    {
+                                        @(hotel.Description.Substring(0, 120) + "...")
+                                    }
+                                    else
+                                    {
+                                        @hotel.Description
+                                    }
+                                </p>
+                            }
+
+                            <!-- Contact Info -->
+                            <div class="mb-3">
+                                @if (!string.IsNullOrEmpty(hotel.PhoneNumber))
+                                {
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-phone me-1"></i>@hotel.PhoneNumber
+                                    </small>
+                                }
+                                @if (!string.IsNullOrEmpty(hotel.Email))
+                                {
+                                    <small class="text-muted d-block">
+                                        <i class="fas fa-envelope me-1"></i>@hotel.Email
+                                    </small>
+                                }
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="mt-auto">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <a href="@Url.Action("Details", "Hotels", new { id = hotel.Id })" 
+                                           class="btn btn-outline-primary w-100">
+                                            <i class="fas fa-info-circle me-1"></i>Details
+                                        </a>
+                                    </div>
+                                    <div class="col-6">
+                                        <a href="@Url.Action("Rooms", "Hotels", new { id = hotel.Id })" 
+                                           class="btn btn-primary w-100">
+                                            <i class="fas fa-bed me-1"></i>View Rooms
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- No Hotels -->
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                    <h3>No Hotels Available</h3>
+                    <p class="text-muted">We're working on adding more hotels. Please check back later.</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Footer Info -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Why Choose Our Hotels?</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <i class="fas fa-wifi fa-2x text-primary mb-2"></i>
+                            <h6>Free WiFi</h6>
+                            <p class="small text-muted">Complimentary high-speed internet in all rooms</p>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-concierge-bell fa-2x text-primary mb-2"></i>
+                            <h6>24/7 Service</h6>
+                            <p class="small text-muted">Round-the-clock concierge and room service</p>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-parking fa-2x text-primary mb-2"></i>
+                            <h6>Free Parking</h6>
+                            <p class="small text-muted">Complimentary parking for all guests</p>
+                        </div>
+                        <div class="col-md-3">
+                            <i class="fas fa-swimming-pool fa-2x text-primary mb-2"></i>
+                            <h6>Amenities</h6>
+                            <p class="small text-muted">Pool, fitness center, and spa facilities</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

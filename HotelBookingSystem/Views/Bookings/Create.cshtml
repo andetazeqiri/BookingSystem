@@ -1,0 +1,289 @@
+@model CreateBookingViewModel
+@{
+    ViewData["Title"] = "Complete Your Booking";
+}
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+                            <li class="breadcrumb-item active">Complete Booking</li>
+                        </ol>
+                    </nav>
+                    <h2 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Complete Your Booking
+                    </h2>
+                </div>
+            </div>
+
+            @using (Html.BeginForm("Create", "Bookings", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(m => m.RoomId)
+                @Html.HiddenFor(m => m.CheckInDate)
+                @Html.HiddenFor(m => m.CheckOutDate)
+                @Html.HiddenFor(m => m.NumberOfGuests)
+
+                <div class="row">
+                    <!-- Booking Summary -->
+                    <div class="col-lg-4 order-lg-2 mb-4">
+                        <div class="card shadow">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-receipt me-2"></i>Booking Summary
+                                </h5>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.HotelImageUrl))
+                            {
+                                <img src="@Model.HotelImageUrl" 
+                                     class="card-img-top" alt="@Model.HotelName" style="height: 200px; object-fit: cover;">
+                            }
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">@Model.HotelName</h6>
+                                
+                                <div class="mb-3">
+                                    <small class="text-muted">Room</small>
+                                    <div>@Model.RoomTypeName - Room @Model.RoomNumber</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted">Dates</small>
+                                    <div>
+                                        <strong>@Model.CheckInDate.ToString("MMM dd, yyyy")</strong> to 
+                                        <strong>@Model.CheckOutDate.ToString("MMM dd, yyyy")</strong>
+                                    </div>
+                                    <small class="text-muted">(@Model.DurationDays nights)</small>
+                                </div>
+
+                                <div class="mb-3">
+                                    <small class="text-muted">Guests</small>
+                                    <div>@Model.NumberOfGuests @(Model.NumberOfGuests == 1 ? "Guest" : "Guests")</div>
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>$@Model.PricePerNight × @Model.DurationDays nights</span>
+                                    <span>$@Model.TotalAmount</span>
+                                </div>
+
+                                <hr>
+
+                                <div class="d-flex justify-content-between">
+                                    <strong>Total Amount</strong>
+                                    <strong class="text-primary">$@Model.TotalAmount</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Policies -->
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <h6 class="fw-bold mb-3">Booking Policies</h6>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        Free cancellation until 24 hours before check-in
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-clock text-info me-2"></i>
+                                        Check-in: 3:00 PM | Check-out: 11:00 AM
+                                    </li>
+                                    <li class="mb-2">
+                                        <i class="fas fa-credit-card text-warning me-2"></i>
+                                        Payment required at booking confirmation
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Information Form -->
+                    <div class="col-lg-8 order-lg-1">
+                        <div class="card shadow">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user me-2"></i>Guest Information
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                @if (!ViewData.ModelState.IsValid)
+                                {
+                                    <div class="alert alert-danger">
+                                        <h6>Please correct the following errors:</h6>
+                                        @Html.ValidationSummary(false)
+                                    </div>
+                                }
+
+                                <div class="row g-3">
+                                    <!-- First Name -->
+                                    <div class="col-md-6">
+                                        <label asp-for="FirstName" class="form-label fw-semibold">
+                                            First Name *
+                                        </label>
+                                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", required = "required", placeholder = "Enter your first name" })
+                                        @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "invalid-feedback" })
+                                    </div>
+
+                                    <!-- Last Name -->
+                                    <div class="col-md-6">
+                                        <label asp-for="LastName" class="form-label fw-semibold">
+                                            Last Name *
+                                        </label>
+                                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", required = "required", placeholder = "Enter your last name" })
+                                        @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "invalid-feedback" })
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="col-md-6">
+                                        <label asp-for="Email" class="form-label fw-semibold">
+                                            Email Address *
+                                        </label>
+                                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", required = "required", placeholder = "Enter your email address" })
+                                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "invalid-feedback" })
+                                        <small class="form-text text-muted">We'll send your booking confirmation to this email</small>
+                                    </div>
+
+                                    <!-- Phone Number -->
+                                    <div class="col-md-6">
+                                        <label asp-for="PhoneNumber" class="form-label fw-semibold">
+                                            Phone Number
+                                        </label>
+                                        @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", placeholder = "Enter your phone number" })
+                                        @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "invalid-feedback" })
+                                    </div>
+
+                                    <!-- Address -->
+                                    <div class="col-12">
+                                        <label asp-for="Address" class="form-label fw-semibold">
+                                            Address
+                                        </label>
+                                        @Html.TextAreaFor(m => m.Address, new { @class = "form-control", rows = 3, placeholder = "Enter your address (optional)" })
+                                        @Html.ValidationMessageFor(m => m.Address, "", new { @class = "invalid-feedback" })
+                                    </div>
+
+                                    <!-- Special Requests -->
+                                    <div class="col-12">
+                                        <label asp-for="SpecialRequests" class="form-label fw-semibold">
+                                            Special Requests
+                                        </label>
+                                        @Html.TextAreaFor(m => m.SpecialRequests, new { @class = "form-control", rows = 3, placeholder = "Any special requests or preferences? (optional)" })
+                                        @Html.ValidationMessageFor(m => m.SpecialRequests, "", new { @class = "invalid-feedback" })
+                                    </div>
+                                </div>
+
+                                <!-- Terms and Conditions -->
+                                <div class="mt-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="termsAccepted" required>
+                                        <label class="form-check-label" for="termsAccepted">
+                                            I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a> and <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a> *
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-flex justify-content-between mt-4">
+                                    <a href="javascript:history.back()" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-1"></i>Go Back
+                                    </a>
+                                    <button type="submit" class="btn btn-success btn-lg px-4">
+                                        <i class="fas fa-check me-2"></i>Confirm Booking
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Booking Terms</h6>
+                <ul>
+                    <li>All bookings are subject to availability</li>
+                    <li>Cancellations must be made at least 24 hours before check-in</li>
+                    <li>Late cancellations may incur charges</li>
+                    <li>Check-in time is 3:00 PM, check-out time is 11:00 AM</li>
+                    <li>Additional guests may incur extra charges</li>
+                </ul>
+                <h6>Payment Terms</h6>
+                <ul>
+                    <li>Payment is required at the time of booking</li>
+                    <li>Rates are subject to applicable taxes</li>
+                    <li>Refunds will be processed within 5-7 business days</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Policy Modal -->
+<div class="modal fade" id="privacyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Privacy Policy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>Information Collection</h6>
+                <p>We collect information you provide directly to us when making a booking.</p>
+                <h6>Information Use</h6>
+                <p>We use your information to process your booking and provide customer service.</p>
+                <h6>Information Sharing</h6>
+                <p>We do not sell or rent your personal information to third parties.</p>
+                <h6>Data Security</h6>
+                <p>We implement appropriate security measures to protect your personal information.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Form validation
+        (function() {
+            'use strict';
+            window.addEventListener('load', function() {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function(form) {
+                    form.addEventListener('submit', function(event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+
+        // Auto-format phone number
+        document.querySelector('input[name="PhoneNumber"]').addEventListener('input', function(e) {
+            let x = e.target.value.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
+            e.target.value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
+        });
+    </script>
+}

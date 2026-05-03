@@ -1,0 +1,188 @@
+@model SearchHotelsViewModel
+@{
+    ViewData["Title"] = "Search Results";
+}
+
+<div class="container my-4">
+    <!-- Search Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5 class="mb-1">
+                            <i class="fas fa-search me-2"></i>Search Results
+                        </h5>
+                        <p class="mb-0">
+                            @if (!string.IsNullOrEmpty(Model.City))
+                            {
+                                <span>Hotels in <strong>@Model.City</strong></span>
+                            }
+                            else
+                            {
+                                <span>All Hotels</span>
+                            }
+                            for <strong>@Model.CheckInDate.ToString("MMM dd")</strong> to <strong>@Model.CheckOutDate.ToString("MMM dd, yyyy")</strong>
+                            • <strong>@Model.NumberOfGuests</strong> @(Model.NumberOfGuests == 1 ? "Guest" : "Guests")
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-1"></i>Modify Search
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.SearchResults != null && Model.SearchResults.Any())
+    {
+        <div class="row mb-3">
+            <div class="col-12">
+                <p class="text-muted">Found <strong>@Model.SearchResults.Count</strong> hotels with available rooms</p>
+            </div>
+        </div>
+
+        <!-- Hotel Results -->
+        @foreach (var hotel in Model.SearchResults)
+        {
+            <div class="card mb-4 shadow">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        @if (!string.IsNullOrEmpty(hotel.ImageUrl))
+                        {
+                            <img src="@hotel.ImageUrl" 
+                                 class="img-fluid h-100 object-cover" alt="@hotel.HotelName" style="object-fit: cover;">
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/400x300?text=@Uri.EscapeDataString(hotel.HotelName)" 
+                                 class="img-fluid h-100 object-cover" alt="@hotel.HotelName" style="object-fit: cover;">
+                        }
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body h-100 d-flex flex-column">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h4 class="card-title mb-2">@hotel.HotelName</h4>
+                                    <div class="mb-2">
+                                        <span class="text-warning">
+                                            @for (int i = 0; i < hotel.StarRating; i++)
+                                            {
+                                                <i class="fas fa-star"></i>
+                                            }
+                                            @for (int i = hotel.StarRating; i < 5; i++)
+                                            {
+                                                <i class="far fa-star"></i>
+                                            }
+                                        </span>
+                                        <span class="ms-2 text-muted">@hotel.StarRating Star Hotel</span>
+                                    </div>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        @hotel.Address, @hotel.City, @hotel.Country
+                                    </p>
+                                    @if (!string.IsNullOrEmpty(hotel.Description))
+                                    {
+                                        <p class="card-text">@hotel.Description</p>
+                                    }
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <div class="mb-2">
+                                        <span class="text-muted">Starting from</span>
+                                        <h3 class="text-primary mb-0">$@hotel.MinPrice.ToString("0")</h3>
+                                        <small class="text-muted">per night</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Available Rooms -->
+                            <div class="mt-auto">
+                                <h6 class="mb-3">Available Rooms (@hotel.AvailableRooms.Count rooms)</h6>
+                                <div class="row">
+                                    @foreach (var room in hotel.AvailableRooms.Take(3))
+                                    {
+                                        <div class="col-md-4 mb-3">
+                                            <div class="border rounded p-3 h-100">
+                                                <h6 class="mb-2">@room.RoomTypeName</h6>
+                                                <p class="text-muted small mb-2">Room @room.RoomNumber</p>
+                                                @if (!string.IsNullOrEmpty(room.RoomTypeDescription))
+                                                {
+                                                    <p class="small text-muted mb-2">@room.RoomTypeDescription</p>
+                                                }
+                                                <p class="small mb-2">
+                                                    <i class="fas fa-users me-1"></i>Max @room.MaxOccupancy guests
+                                                </p>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <div>
+                                                        <strong class="text-primary">$@room.TotalPrice</strong>
+                                                        <small class="text-muted d-block">for @room.DurationDays nights</small>
+                                                    </div>
+                                                    <a href="@Url.Action("Create", "Bookings", new { 
+                                                        roomId = room.RoomId, 
+                                                        checkIn = Model.CheckInDate.ToString("yyyy-MM-dd"), 
+                                                        checkOut = Model.CheckOutDate.ToString("yyyy-MM-dd"), 
+                                                        guests = Model.NumberOfGuests 
+                                                    })" class="btn btn-primary btn-sm">
+                                                        Book Now
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                
+                                @if (hotel.AvailableRooms.Count > 3)
+                                {
+                                    <div class="text-center mt-3">
+                                        <a href="@Url.Action("Rooms", "Hotels", new { 
+                                            id = hotel.HotelId, 
+                                            checkIn = Model.CheckInDate.ToString("yyyy-MM-dd"), 
+                                            checkOut = Model.CheckOutDate.ToString("yyyy-MM-dd"), 
+                                            guests = Model.NumberOfGuests 
+                                        })" class="btn btn-outline-primary">
+                                            View All @hotel.AvailableRooms.Count Rooms
+                                            <i class="fas fa-arrow-right ms-1"></i>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <!-- No Results -->
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                    <h3>No Hotels Found</h3>
+                    <p class="text-muted mb-4">We couldn't find any hotels matching your search criteria.</p>
+                    <div>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary me-2">
+                            <i class="fas fa-edit me-1"></i>Try Different Dates
+                        </a>
+                        <a href="@Url.Action("Index", "Hotels")" class="btn btn-outline-primary">
+                            <i class="fas fa-building me-1"></i>Browse All Hotels
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-refresh search results when dates change
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any interactive features here
+            console.log('Search results loaded with @(Model.SearchResults?.Count ?? 0) hotels');
+        });
+    </script>
+}

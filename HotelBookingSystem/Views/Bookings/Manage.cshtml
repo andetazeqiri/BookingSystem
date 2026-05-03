@@ -1,0 +1,321 @@
+@model ManageBookingsViewModel
+@{
+    ViewData["Title"] = "Manage Bookings";
+}
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h2 class="mb-3">
+                        <i class="fas fa-calendar-alt me-2"></i>Manage Your Bookings
+                    </h2>
+                    <p class="text-muted">Find and manage your hotel reservations by entering your email address.</p>
+                </div>
+            </div>
+
+            <!-- Search Form -->
+            <div class="card shadow mb-4">
+                <div class="card-body">
+                    @using (Html.BeginForm("Manage", "Bookings", FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+                    {
+                        <div class="col-md-8">
+                            <label asp-for="SearchEmail" class="form-label fw-semibold">
+                                <i class="fas fa-envelope me-1"></i>Email Address
+                            </label>
+                            @Html.TextBoxFor(m => m.SearchEmail, new { 
+                                @class = "form-control", 
+                                type = "email", 
+                                placeholder = "Enter the email address used for booking",
+                                required = "required"
+                            })
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-1"></i>Search Bookings
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.SearchEmail))
+            {
+                @if (Model.Bookings.Any())
+                {
+                    <!-- Results Header -->
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="alert alert-success">
+                                <h5 class="mb-1">
+                                    <i class="fas fa-check-circle me-2"></i>Bookings Found
+                                </h5>
+                                <p class="mb-0">
+                                    Found <strong>@Model.Bookings.Count</strong> booking(s) for <strong>@Model.SearchEmail</strong>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bookings List -->
+                    @foreach (var booking in Model.Bookings)
+                    {
+                        <div class="card mb-4 shadow">
+                            <div class="card-header">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <h5 class="mb-0">@booking.HotelName</h5>
+                                        <small class="text-muted">Booking Reference: @booking.BookingReference</small>
+                                    </div>
+                                    <div class="col-md-6 text-md-end">
+                                        @if (booking.Status == BookingStatus.Confirmed)
+                                        {
+                                            <span class="badge bg-success fs-6">Confirmed</span>
+                                        }
+                                        else if (booking.Status == BookingStatus.Cancelled)
+                                        {
+                                            <span class="badge bg-danger fs-6">Cancelled</span>
+                                        }
+                                        else if (booking.Status == BookingStatus.Pending)
+                                        {
+                                            <span class="badge bg-warning fs-6">Pending</span>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    @if (!string.IsNullOrEmpty(booking.HotelImageUrl))
+                                    {
+                                        <div class="col-md-3">
+                                            <img src="@booking.HotelImageUrl" 
+                                                 class="img-fluid rounded" alt="@booking.HotelName" style="height: 120px; width: 100%; object-fit: cover;">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="row mb-3">
+                                                <div class="col-sm-6">
+                                                    <strong>Check-in:</strong><br>
+                                                    <span class="text-primary">@booking.CheckInDate.ToString("MMM dd, yyyy")</span><br>
+                                                    <small class="text-muted">@booking.CheckInDate.ToString("dddd")</small>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <strong>Check-out:</strong><br>
+                                                    <span class="text-primary">@booking.CheckOutDate.ToString("MMM dd, yyyy")</span><br>
+                                                    <small class="text-muted">@booking.CheckOutDate.ToString("dddd")</small>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="row mb-3">
+                                                <div class="col-sm-6">
+                                                    <strong>Room:</strong> @booking.RoomTypeName<br>
+                                                    <small class="text-muted">Room @booking.RoomNumber</small>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <strong>Guests:</strong> @booking.NumberOfGuests<br>
+                                                    <strong>Duration:</strong> @booking.DurationDays nights
+                                                </div>
+                                            </div>
+
+                                            <p class="text-muted mb-0">
+                                                <i class="fas fa-map-marker-alt me-1"></i>@booking.HotelAddress
+                                            </p>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="col-md-9">
+                                            <div class="row mb-3">
+                                                <div class="col-sm-6">
+                                                    <strong>Check-in:</strong><br>
+                                                    <span class="text-primary">@booking.CheckInDate.ToString("MMM dd, yyyy")</span><br>
+                                                    <small class="text-muted">@booking.CheckInDate.ToString("dddd")</small>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <strong>Check-out:</strong><br>
+                                                    <span class="text-primary">@booking.CheckOutDate.ToString("MMM dd, yyyy")</span><br>
+                                                    <small class="text-muted">@booking.CheckOutDate.ToString("dddd")</small>
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="row mb-3">
+                                                <div class="col-sm-6">
+                                                    <strong>Room:</strong> @booking.RoomTypeName<br>
+                                                    <small class="text-muted">Room @booking.RoomNumber</small>
+                                                </div>
+                                                <div class="col-sm-6">
+                                                    <strong>Guests:</strong> @booking.NumberOfGuests<br>
+                                                    <strong>Duration:</strong> @booking.DurationDays nights
+                                                </div>
+                                            </div>
+
+                                            <p class="text-muted mb-0">
+                                                <i class="fas fa-map-marker-alt me-1"></i>@booking.HotelAddress
+                                            </p>
+                                        </div>
+                                    }
+                                    
+                                    <div class="col-md-3">
+                                        <div class="text-center mb-3">
+                                            <div class="display-6 text-primary">$@booking.TotalAmount</div>
+                                            <small class="text-muted">Total Amount</small>
+                                        </div>
+                                        
+                                        <div class="d-grid gap-2">
+                                            <a href="@Url.Action("Details", "Bookings", new { id = booking.BookingId })" 
+                                               class="btn btn-primary">
+                                                <i class="fas fa-eye me-1"></i>View Details
+                                            </a>
+                                            
+                                            @if (booking.CanCancel)
+                                            {
+                                                <button type="button" class="btn btn-outline-danger btn-sm" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#cancelModal@(booking.BookingId)">
+                                                    <i class="fas fa-times me-1"></i>Cancel Booking
+                                                </button>
+                                            }
+                                        </div>
+                                        
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                Booked on @booking.BookingDate.ToString("MMM dd, yyyy")
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cancel Modal for each booking -->
+                        @if (booking.CanCancel)
+                        {
+                            <div class="modal fade" id="cancelModal@(booking.BookingId)" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Cancel Booking</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p><strong>Are you sure you want to cancel this booking?</strong></p>
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6>@booking.HotelName</h6>
+                                                    <p class="mb-1"><strong>Reference:</strong> @booking.BookingReference</p>
+                                                    <p class="mb-1"><strong>Dates:</strong> @booking.CheckInDate.ToString("MMM dd") - @booking.CheckOutDate.ToString("MMM dd, yyyy")</p>
+                                                    <p class="mb-0"><strong>Amount:</strong> $@booking.TotalAmount</p>
+                                                </div>
+                                            </div>
+                                            <div class="alert alert-warning mt-3">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                This action cannot be undone. You will receive a cancellation confirmation via email.
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+                                            @using (Html.BeginForm("Cancel", "Bookings", FormMethod.Post))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("id", booking.BookingId)
+                                                <button type="submit" class="btn btn-danger">
+                                                    <i class="fas fa-times me-1"></i>Cancel Booking
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
+                else
+                {
+                    <!-- No Results -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-warning text-center py-5">
+                                <i class="fas fa-search fa-3x mb-3"></i>
+                                <h4>No Bookings Found</h4>
+                                <p class="mb-3">We couldn't find any bookings associated with <strong>@Model.SearchEmail</strong></p>
+                                <div>
+                                    <p class="small text-muted mb-3">Please check:</p>
+                                    <ul class="list-unstyled small text-muted">
+                                        <li>• The email address is spelled correctly</li>
+                                        <li>• You used the same email address when making the booking</li>
+                                        <li>• The booking was completed successfully</li>
+                                    </ul>
+                                </div>
+                                <a href="@Url.Action("Index", "Home")" class="btn btn-primary mt-3">
+                                    <i class="fas fa-plus me-1"></i>Make a New Booking
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- Initial State -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                            <h4>Enter Your Email Address</h4>
+                            <p class="text-muted">Enter the email address you used when making your booking to view and manage your reservations.</p>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Help Section -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <i class="fas fa-question-circle me-2"></i>Need Help?
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Can't find your booking?</h6>
+                                    <ul class="small">
+                                        <li>Check your email for the booking confirmation</li>
+                                        <li>Make sure you're using the correct email address</li>
+                                        <li>Contact customer support if you need assistance</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Cancellation Policy</h6>
+                                    <ul class="small">
+                                        <li>Free cancellation up to 24 hours before check-in</li>
+                                        <li>Cancellations are processed immediately</li>
+                                        <li>Refunds are issued within 5-7 business days</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="text-center mt-3">
+                                <a href="mailto:support@hotelbooking.com" class="btn btn-outline-primary">
+                                    <i class="fas fa-envelope me-1"></i>Contact Support
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-focus email input if it's empty
+        document.addEventListener('DOMContentLoaded', function() {
+            const emailInput = document.querySelector('input[name="SearchEmail"]');
+            if (emailInput && !emailInput.value) {
+                emailInput.focus();
+            }
+        });
+    </script>
+}

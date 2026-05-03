@@ -1,0 +1,306 @@
+@model HotelRoomsViewModel
+@{
+    ViewData["Title"] = $"Available Rooms - {Model.Hotel.Name}";
+}
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Hotels")">Hotels</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Details", "Hotels", new { id = Model.Hotel.Id })">@Model.Hotel.Name</a></li>
+            <li class="breadcrumb-item active">Available Rooms</li>
+        </ol>
+    </nav>
+
+    <!-- Hotel Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-lg">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        @if (!string.IsNullOrEmpty(Model.Hotel.ImageUrl))
+                        {
+                            <img src="@Model.Hotel.ImageUrl" 
+                                 class="img-fluid h-100 w-100" alt="@Model.Hotel.Name" style="object-fit: cover;">
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/400x300?text=@Uri.EscapeDataString(Model.Hotel.Name)" 
+                                 class="img-fluid h-100 w-100" alt="@Model.Hotel.Name" style="object-fit: cover;">
+                        }
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body bg-primary text-white h-100">
+                            <div class="row align-items-center h-100">
+                                <div class="col-md-8">
+                                    <h2 class="mb-2">@Model.Hotel.Name</h2>
+                                    <p class="mb-1">
+                                        <i class="fas fa-map-marker-alt me-2"></i>
+                                        @Model.Hotel.City, @Model.Hotel.Country
+                                    </p>
+                                    <div class="text-warning">
+                                        @for (int i = 0; i < Model.Hotel.StarRating; i++)
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        @for (int i = Model.Hotel.StarRating; i < 5; i++)
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                        <span class="ms-2">@Model.Hotel.StarRating Star Hotel</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-md-end">
+                                    <a href="@Url.Action("Details", "Hotels", new { id = Model.Hotel.Id })" 
+                                       class="btn btn-light">
+                                        <i class="fas fa-info-circle me-1"></i>Hotel Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h5 class="mb-1">
+                            <i class="fas fa-calendar-alt me-2"></i>Your Search
+                        </h5>
+                        <p class="mb-0">
+                            <strong>@Model.CheckInDate.ToString("MMM dd, yyyy")</strong> to 
+                            <strong>@Model.CheckOutDate.ToString("MMM dd, yyyy")</strong>
+                            • <strong>@Model.DurationDays</strong> nights
+                            • <strong>@Model.NumberOfGuests</strong> @(Model.NumberOfGuests == 1 ? "guest" : "guests")
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-1"></i>Change Dates
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.AvailableRooms.Any())
+    {
+        <!-- Results Summary -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <h4>Available Rooms (@Model.AvailableRooms.Count rooms found)</h4>
+                <p class="text-muted">Prices are shown for the total stay of @Model.DurationDays nights.</p>
+            </div>
+        </div>
+
+        <!-- Available Rooms -->
+        @foreach (var room in Model.AvailableRooms)
+        {
+            <div class="card mb-4 shadow">
+                <div class="row g-0">
+                    <div class="col-md-4">
+                        @if (!string.IsNullOrEmpty(Model.Hotel.ImageUrl))
+                        {
+                            <img src="@Model.Hotel.ImageUrl" 
+                                 class="img-fluid h-100 w-100" alt="@room.RoomTypeName at @Model.Hotel.Name" style="object-fit: cover;">
+                        }
+                        else
+                        {
+                            <img src="https://via.placeholder.com/400x300?text=@Uri.EscapeDataString(room.RoomTypeName)" 
+                                 class="img-fluid h-100 w-100" alt="@room.RoomTypeName" style="object-fit: cover;">
+                        }
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body h-100 d-flex flex-column">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <h4 class="card-title mb-2">@room.RoomTypeName</h4>
+                                    <p class="text-muted mb-2">Room @room.RoomNumber</p>
+                                    
+                                    @if (!string.IsNullOrEmpty(room.RoomTypeDescription))
+                                    {
+                                        <p class="card-text mb-3">@room.RoomTypeDescription</p>
+                                    }
+
+                                    <!-- Room Features -->
+                                    <div class="mb-3">
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-users me-1"></i>
+                                                    Max @room.MaxOccupancy guests
+                                                </small>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-bed me-1"></i>
+                                                    Private bathroom
+                                                </small>
+                                            </div>
+                                        </div>
+                                        <div class="row mt-1">
+                                            <div class="col-sm-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-wifi me-1"></i>
+                                                    Free WiFi
+                                                </small>
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-tv me-1"></i>
+                                                    Flat-screen TV
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Room Amenities -->
+                                    <div class="mb-3">
+                                        <h6 class="mb-2">Room Amenities</h6>
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <ul class="list-unstyled small">
+                                                    <li><i class="fas fa-check text-success me-1"></i> Air conditioning</li>
+                                                    <li><i class="fas fa-check text-success me-1"></i> Coffee maker</li>
+                                                    <li><i class="fas fa-check text-success me-1"></i> Hair dryer</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-6">
+                                                <ul class="list-unstyled small">
+                                                    <li><i class="fas fa-check text-success me-1"></i> Iron & ironing board</li>
+                                                    <li><i class="fas fa-check text-success me-1"></i> Safe</li>
+                                                    <li><i class="fas fa-check text-success me-1"></i> Work desk</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="text-center h-100 d-flex flex-column justify-content-between">
+                                        <!-- Pricing -->
+                                        <div class="mb-3">
+                                            <div class="mb-2">
+                                                <span class="text-muted small">Price per night</span>
+                                                <div class="fs-5 text-primary">$@room.PricePerNight</div>
+                                            </div>
+                                            <hr>
+                                            <div>
+                                                <span class="text-muted small">Total for @Model.DurationDays nights</span>
+                                                <div class="fs-3 fw-bold text-success">$@room.TotalPrice</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Booking Button -->
+                                        <div>
+                                            <a href="@Url.Action("Create", "Bookings", new { 
+                                                roomId = room.RoomId, 
+                                                checkIn = Model.CheckInDate.ToString("yyyy-MM-dd"), 
+                                                checkOut = Model.CheckOutDate.ToString("yyyy-MM-dd"), 
+                                                guests = Model.NumberOfGuests 
+                                            })" class="btn btn-success btn-lg w-100 mb-2">
+                                                <i class="fas fa-calendar-check me-2"></i>Book Now
+                                            </a>
+                                            
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-check-circle me-1"></i>
+                                                Free cancellation
+                                            </small>
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-credit-card me-1"></i>
+                                                No prepayment needed
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <!-- No Available Rooms -->
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="fas fa-bed fa-3x text-muted mb-3"></i>
+                    <h3>No Available Rooms</h3>
+                    <p class="text-muted mb-4">
+                        Sorry, we don't have any rooms available at @Model.Hotel.Name for your selected dates.
+                    </p>
+                    <div>
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary me-2">
+                            <i class="fas fa-edit me-1"></i>Try Different Dates
+                        </a>
+                        <a href="@Url.Action("Index", "Hotels")" class="btn btn-outline-primary">
+                            <i class="fas fa-building me-1"></i>Browse Other Hotels
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Hotel Policies -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Booking Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Check-in/Check-out</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-clock me-2"></i>Check-in: 3:00 PM</li>
+                                <li><i class="fas fa-clock me-2"></i>Check-out: 11:00 AM</li>
+                                <li><i class="fas fa-id-card me-2"></i>Photo ID required</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Cancellation</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check me-2"></i>Free cancellation 24h before arrival</li>
+                                <li><i class="fas fa-undo me-2"></i>Easy online cancellation</li>
+                                <li><i class="fas fa-money-bill me-2"></i>Full refund guaranteed</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Payment</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-credit-card me-2"></i>No prepayment required</li>
+                                <li><i class="fas fa-lock me-2"></i>Secure booking</li>
+                                <li><i class="fas fa-shield-alt me-2"></i>Your data is protected</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Smooth scroll to room selection
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add any room-specific JavaScript here
+            console.log('Loaded @Model.AvailableRooms.Count available rooms');
+        });
+    </script>
+}
